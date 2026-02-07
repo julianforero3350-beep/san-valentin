@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nuestra Historia - Flores</title>
+    <style>
+        * {
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dark-color: #000;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fff0f3;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            perspective: 1000px;
+        }
+
+        /* --- SECCIÓN DEL CANDADO --- */
+        #lock-screen {
+            text-align: center;
+            transition: opacity 0.5s ease;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background-color: #fff0f3;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .lock-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .inputs-container {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .date-input {
+            width: 60px;
+            padding: 10px;
+            font-size: 1.2rem;
+            border: 2px solid #ff4d6d;
+            border-radius: 10px;
+            text-align: center;
+            outline: none;
+        }
+
+        button {
+            background-color: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #c9184a;
+        }
+
+        .btn-ver-todas {
+            margin-top: 20px;
+            margin-bottom: 40px;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            background-color: #ff1493;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            font-weight: bold;
+            border: 2px solid #ff1493;
+        }
+
+        .btn-ver-todas:hover {
+            background-color: #c9184a;
+            transform: scale(1.08);
+        }
+
+        .error { 
+            color: #c9184a; 
+            margin-top: 10px; 
+            font-size: 0.9rem; 
+            display: none; 
+        }
+
+        /* --- CONTENIDO PRINCIPAL (Oculto al inicio) --- */
+        #main-content {
+            display: none;
+            text-align: center;
+            width: 90%;
+            max-width: 600px;
+            animation: fadeIn 1.5s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 20px;
+            z-index: 10;
+            position: relative;
+        }
+
+        .counter-container {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .timer {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .timer-unit {
+            background: #ffb3c1;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .timer-unit span {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #c9184a;
+        }
+
+        .card {
+            background: #fff;
+            padding: 30px;
+            border-radius: 5px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            text-align: left;
+            line-height: 1.6;
+            border-left: 5px solid #ff4d6d;
+            margin-bottom: 30px;
+        }
+
+        /* --- GALERÍA EN FORMA DE CORAZÓN --- */
+        .heart-gallery {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 40px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .heart-photo {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid #ff4d6d;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .heart-photo:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 6px 25px rgba(255, 77, 109, 0.5);
+        }
+
+        .heart-title {
+            text-align: center;
+            font-size: 28px;
+            color: #ff4d6d;
+            margin: 40px 0 25px 0;
+            font-weight: bold;
+        }
+
+        /* Modal para ver foto grande */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9998;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+        }
+
+        .modal-photo {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(255, 77, 109, 0.5);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            font-size: 40px;
+            color: white;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: #ff4d6d;
+        }
+
+        /* --- GALERÍA COMPLETA EN NUEVA SECCIÓN --- */
+        #galeria-completa {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffd6e8 0%, #ffb3d9 100%);
+            padding: 40px 20px;
+            text-align: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 9997;
+            overflow-y: auto;
+        }
+
+        #galeria-completa.active {
+            display: block;
+        }
+
+        .galeria-header {
+            margin-bottom: 40px;
+        }
+
+        .galeria-header h1 {
+            font-size: 48px;
+            color: white;
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            margin-bottom: 10px;
+        }
+
+        .galeria-subtitle {
+            font-size: 18px;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .galeria-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 40px;
+        }
+
+        .galeria-item {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            height: 200px;
+        }
+
+        .galeria-item:hover {
+            transform: scale(1.05);
+        }
+
+        .galeria-item {
+            height: 300px;
+        }
+
+        .galeria-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .galeria-item-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .galeria-item:hover .galeria-item-overlay {
+            opacity: 1;
+        }
+
+        .galeria-item-icon {
+            font-size: 40px;
+        }
+
+        .galeria-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .btn-galeria {
+            padding: 15px 40px;
+            font-size: 16px;
+            border: none;
+            border-radius: 25px;
+            background: white;
+            color: #ff4d6d;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .btn-galeria:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .sticker {
+            position: fixed;
+            font-size: 2rem;
+            user-select: none;
+            pointer-events: none;
+            z-index: 1000;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- FLORES ANIMADAS --- */
+        #lyrics {
+            font-size: 28px;
+            font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
+            color: white;
+            position: absolute;
+            margin-bottom: 20%;
+            z-index: 1;
+            font-weight: bold;
+            letter-spacing: 4px;
+        }
+
+        .titulo {
+            margin-bottom: 180px;
+            font-family: "Arial Narrow", Arial, sans-serif;
+            color: yellow;
+            position: absolute;
+            font-weight: bold;
+            letter-spacing: 10px;
+            opacity: 0;
+            animation: fadeInFlores 3s ease-in-out forwards;
+            text-align: center;
+            display: none;
+        }
+
+        @keyframes fadeInFlores {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .night {
+            z-index: -1;
+            position: absolute;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%);
+            width: 100%;
+            height: 100%;
+            filter: blur(0.1vmin);
+            background-image: radial-gradient(ellipse at top, transparent 0%, var(--dark-color)),
+            repeating-linear-gradient(90deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 19px, transparent 19px, transparent 22px),
+            linear-gradient(90deg, rgb(0, 255, 250), rgb(240, 240, 240));
+            display: none;
+        }
+
+        .flowers {
+            position: relative;
+            transform: scale(0.9);
+            display: none;
+        }
+
+        .flower {
+            position: absolute;
+            bottom: 10vmin;
+            transform-origin: bottom center;
+            z-index: 10;
+            --fl-speed: 0.8s;
+        }
+
+        .flower--1 {
+            animation: moving-flower-1 4s linear infinite;
+        }
+
+        .flower--1 .flower__line {
+            height: 70vmin;
+            animation-delay: 0.3s;
+        }
+
+        .flower--2 {
+            left: 50%;
+            transform: rotate(20deg);
+            animation: moving-flower-2 4s linear infinite;
+        }
+
+        .flower--2 .flower__line {
+            height: 60vmin;
+            animation-delay: 0.6s;
+        }
+
+        .flower--3 {
+            left: 50%;
+            transform: rotate(-15deg);
+            animation: moving-flower-3 4s linear infinite;
+        }
+
+        .flower--3 .flower__line {
+            animation-delay: 0.9s;
+        }
+
+        .flower__leafs {
+            position: relative;
+            animation: blooming-flower 2s backwards;
+        }
+
+        .flower__leafs--1 { animation-delay: 1.1s; }
+        .flower__leafs--2 { animation-delay: 1.4s; }
+        .flower__leafs--3 { animation-delay: 1.7s; }
+
+        .flower__leafs::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            transform: translate(-50%, -100%);
+            width: 8vmin;
+            height: 8vmin;
+            background-color: #f9fd25;
+            filter: blur(10vmin);
+        }
+
+        .flower__leaf {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 8vmin;
+            height: 11vmin;
+            border-radius: 51% 49% 47% 53%/44% 45% 55% 69%;
+            background-color: #fddd25;
+            transform-origin: bottom center;
+            opacity: 0.9;
+            box-shadow: inset 0 0 2vmin rgba(255, 255, 255, 0.5);
+        }
+
+        .flower__leaf--1 { transform: translate(-10%, 1%) rotateY(40deg) rotateX(-50deg); }
+        .flower__leaf--2 { transform: translate(-50%, -4%) rotateX(40deg); }
+        .flower__leaf--3 { transform: translate(-90%, 0%) rotateY(45deg) rotateX(50deg); }
+        .flower__leaf--4 {
+            width: 8vmin;
+            height: 8vmin;
+            transform-origin: bottom left;
+            border-radius: 4vmin 10vmin 4vmin 4vmin;
+            transform: translate(0%, 18%) rotateX(70deg) rotate(-43deg);
+            background-color: #7c6901;
+            z-index: 1;
+            opacity: 0.8;
+        }
+
+        .flower__white-circle {
+            position: absolute;
+            left: -3.5vmin;
+            top: -3vmin;
+            width: 9vmin;
+            height: 4vmin;
+            border-radius: 50%;
+            background-color: #fff;
+        }
+
+        .flower__white-circle::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 45%;
+            transform: translate(-50%, -50%);
+            width: 60%;
+            height: 60%;
+            border-radius: inherit;
+            background-image: linear-gradient(90deg, rgb(255, 235, 18), rgb(255, 206, 0));
+        }
+
+        .flower__line {
+            height: 55vmin;
+            width: 1.5vmin;
+            background-image: linear-gradient(to top, transparent 10%, #14757a, #39c6d6);
+            box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.5);
+            animation: grow-flower-tree 4s backwards;
+        }
+
+        .flower__line__leaf {
+            --w: 7vmin;
+            --h: calc(var(--w) + 2vmin);
+            position: absolute;
+            top: 20%;
+            left: 90%;
+            width: var(--w);
+            height: var(--h);
+            border-top-right-radius: var(--h);
+            border-bottom-left-radius: var(--h);
+            background-image: linear-gradient(to top, rgba(20, 117, 122, 0.4), #5ed639);
+        }
+
+        .flower__line__leaf--1 { transform: rotate(70deg) rotateY(30deg); animation: blooming-leaf-right var(--fl-speed) 1.6s backwards; }
+        .flower__line__leaf--2 { transform: rotate(70deg) rotateY(30deg); animation: blooming-leaf-right var(--fl-speed) 1.4s backwards; }
+        .flower__line__leaf--3 { transform: rotate(-70deg) rotateY(30deg); animation: blooming-leaf-left var(--fl-speed) 1.2s backwards; }
+        .flower__line__leaf--4 { transform: rotate(-70deg) rotateY(30deg); animation: blooming-leaf-left var(--fl-speed) 1s backwards; }
+        .flower__line__leaf--5 { animation: blooming-leaf-right var(--fl-speed) 1.8s backwards; }
+        .flower__line__leaf--6 { animation: blooming-leaf-left var(--fl-speed) 2s backwards; }
+
+        .flower__light {
+            position: absolute;
+            bottom: 0vmin;
+            width: 1vmin;
+            height: 1vmin;
+            background-color: rgb(255, 251, 0);
+            border-radius: 50%;
+            filter: blur(0.2vmin);
+            animation: light-ans 4s linear infinite backwards;
+        }
+
+        .flower__light:nth-child(odd) { background-color: #23f0ff; }
+
+        .flower__light--1 { left: -2vmin; animation-delay: 1s; }
+        .flower__light--2 { left: 3vmin; animation-delay: 0.5s; }
+        .flower__light--3 { left: -6vmin; animation-delay: 0.3s; }
+        .flower__light--4 { left: 6vmin; animation-delay: 0.9s; }
+        .flower__light--5 { left: -1vmin; animation-delay: 1.5s; }
+        .flower__light--6 { left: -4vmin; animation-delay: 3s; }
+        .flower__light--7 { left: 3vmin; animation-delay: 2s; }
+        .flower__light--8 { left: -6vmin; animation-delay: 3.5s; }
+
+        .grow-ans {
+            animation: grow-ans 2s var(--d) backwards;
+        }
+
+        .leaf {
+            width: 30vmin;
+            height: 50vmin;
+            border-top-left-radius: 100%;
+            border-left: 2vmin solid #079097;
+        }
+
+        /* Animaciones */
+        @keyframes moving-flower-1 {
+            0%, 100% { transform: rotate(2deg); }
+            50% { transform: rotate(-2deg); }
+        }
+
+        @keyframes moving-flower-2 {
+            0%, 100% { transform: rotate(18deg); }
+            50% { transform: rotate(14deg); }
+        }
+
+        @keyframes moving-flower-3 {
+            0%, 100% { transform: rotate(-18deg); }
+            50% { transform: rotate(-20deg) rotateY(-10deg); }
+        }
+
+        @keyframes blooming-leaf-right {
+            0% { transform-origin: left; transform: rotate(70deg) rotateY(30deg) scale(0); }
+        }
+
+        @keyframes blooming-leaf-left {
+            0% { transform-origin: right; transform: rotate(-70deg) rotateY(30deg) scale(0); }
+        }
+
+        @keyframes grow-flower-tree {
+            0% { height: 0; border-radius: 1vmin; }
+        }
+
+        @keyframes blooming-flower {
+            0% { transform: scale(0); }
+        }
+
+        @keyframes light-ans {
+            0% { opacity: 0; transform: translateY(0vmin); }
+            25% { opacity: 1; transform: translateY(-5vmin) translateX(-2vmin); }
+            50% { opacity: 1; transform: translateY(-15vmin) translateX(2vmin); filter: blur(0.2vmin); }
+            75% { transform: translateY(-20vmin) translateX(-2vmin); filter: blur(0.2vmin); }
+            100% { transform: translateY(-30vmin); opacity: 0; filter: blur(1vmin); }
+        }
+
+        @keyframes grow-ans {
+            0% { transform: scale(0); opacity: 0; }
+        }
+
+        .flowers-section {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 5;
+        }
+
+        .flowers-section.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Pantalla de Bloqueo -->
+    <div id="lock-screen">
+        <span class="lock-icon">🔒</span>
+        <h3>Introduce nuestra fecha especial</h3>
+        <p>(DD / MM / AAAA)</p>
+        <div class="inputs-container">
+            <input type="number" id="day" class="date-input" placeholder="01">
+            <input type="number" id="month" class="date-input" placeholder="01">
+            <input type="number" id="year" class="date-input" placeholder="2023">
+        </div>
+        <button onclick="checkDate()">Abrir Amor</button>
+        <p id="error-msg" class="error">Fecha incorrecta, intenta de nuevo ❤️</p>
+    </div>
+
+    <!-- Sección de Flores Animadas -->
+    <div class="flowers-section" id="flowers-section">
+        <div id="lyrics"></div>
+        <div class="night" id="night"></div>
+        <div class="flowers" id="flowers">
+            <div class="flower flower--1">
+                <div class="flower__leafs flower__leafs--1">
+                    <div class="flower__leaf flower__leaf--1"></div>
+                    <div class="flower__leaf flower__leaf--2"></div>
+                    <div class="flower__leaf flower__leaf--3"></div>
+                    <div class="flower__leaf flower__leaf--4"></div>
+                    <div class="flower__white-circle"></div>
+                    <div class="flower__light flower__light--1"></div>
+                    <div class="flower__light flower__light--2"></div>
+                    <div class="flower__light flower__light--3"></div>
+                    <div class="flower__light flower__light--4"></div>
+                    <div class="flower__light flower__light--5"></div>
+                    <div class="flower__light flower__light--6"></div>
+                    <div class="flower__light flower__light--7"></div>
+                    <div class="flower__light flower__light--8"></div>
+                </div>
+                <div class="flower__line">
+                    <div class="flower__line__leaf flower__line__leaf--1"></div>
+                    <div class="flower__line__leaf flower__line__leaf--2"></div>
+                    <div class="flower__line__leaf flower__line__leaf--3"></div>
+                    <div class="flower__line__leaf flower__line__leaf--4"></div>
+                    <div class="flower__line__leaf flower__line__leaf--5"></div>
+                    <div class="flower__line__leaf flower__line__leaf--6"></div>
+                </div>
+            </div>
+
+            <div class="flower flower--2">
+                <div class="flower__leafs flower__leafs--2">
+                    <div class="flower__leaf flower__leaf--1"></div>
+                    <div class="flower__leaf flower__leaf--2"></div>
+                    <div class="flower__leaf flower__leaf--3"></div>
+                    <div class="flower__leaf flower__leaf--4"></div>
+                    <div class="flower__white-circle"></div>
+                    <div class="flower__light flower__light--1"></div>
+                    <div class="flower__light flower__light--2"></div>
+                    <div class="flower__light flower__light--3"></div>
+                    <div class="flower__light flower__light--4"></div>
+                    <div class="flower__light flower__light--5"></div>
+                    <div class="flower__light flower__light--6"></div>
+                    <div class="flower__light flower__light--7"></div>
+                    <div class="flower__light flower__light--8"></div>
+                </div>
+                <div class="flower__line">
+                    <div class="flower__line__leaf flower__line__leaf--1"></div>
+                    <div class="flower__line__leaf flower__line__leaf--2"></div>
+                    <div class="flower__line__leaf flower__line__leaf--3"></div>
+                    <div class="flower__line__leaf flower__line__leaf--4"></div>
+                </div>
+            </div>
+
+            <div class="flower flower--3">
+                <div class="flower__leafs flower__leafs--3">
+                    <div class="flower__leaf flower__leaf--1"></div>
+                    <div class="flower__leaf flower__leaf--2"></div>
+                    <div class="flower__leaf flower__leaf--3"></div>
+                    <div class="flower__leaf flower__leaf--4"></div>
+                    <div class="flower__white-circle"></div>
+                    <div class="flower__light flower__light--1"></div>
+                    <div class="flower__light flower__light--2"></div>
+                    <div class="flower__light flower__light--3"></div>
+                    <div class="flower__light flower__light--4"></div>
+                    <div class="flower__light flower__light--5"></div>
+                    <div class="flower__light flower__light--6"></div>
+                    <div class="flower__light flower__light--7"></div>
+                    <div class="flower__light flower__light--8"></div>
+                </div>
+                <div class="flower__line">
+                    <div class="flower__line__leaf flower__line__leaf--1"></div>
+                    <div class="flower__line__leaf flower__line__leaf--2"></div>
+                    <div class="flower__line__leaf flower__line__leaf--3"></div>
+                    <div class="flower__line__leaf flower__line__leaf--4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenido Principal -->
+    <div id="main-content">
+        <h1>¡Lo lograste! ❤️</h1>
+        
+        <div class="counter-container">
+            <h3>Tiempo que llevamos juntos:</h3>
+            <div class="timer" id="timer">
+                <div class="timer-unit"><span id="days">0</span>Días</div>
+                <div class="timer-unit"><span id="hours">0</span>Horas</div>
+                <div class="timer-unit"><span id="minutes">0</span>Min</div>
+                <div class="timer-unit"><span id="seconds">0</span>Seg</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <p><strong>Amor,</strong></p>
+            <p>"Hoy me puse a pensar en todo lo que hemos pasado y solo quería darte las gracias. Gracias por ser la persona que me escucha después de un día pesado y por esos momentos en los que no necesitamos decir nada para entendernos. No solo eres mi novia, eres mi equipo. Me encanta cómo eres con migo o cuando voy a tu casa ufff y desde el día de tus cumpleaños quede flechado y espero seguir compartiendo cosas contigo."</p>
+            <p>Gracias por ser mi apoyo, mi sonrisa y mi lugar seguro. ¡Te amo!</p>
+            <p style="text-align: right;"><strong>Siempre tuyo mi amor</strong></p>
+        </div>
+
+        <!-- Galería de Fotos - Trasladada a página siguiente -->
+        <button class="btn-ver-todas" onclick="abrirGaleria()">Siguiente Página ➜ Ver Galería Completa</button>
+    </div>
+
+    <!-- Galería Completa Separada (FUERA de main-content) -->
+    <div id="galeria-completa">
+        <div class="galeria-header">
+            <h1>💕 Nuestros Momentos Especiales 💕</h1>
+            <p class="galeria-subtitle">Todos nuestros recuerdos juntos...</p>
+        </div>
+        <div class="galeria-grid" id="galeria-grid"></div>
+        <div class="galeria-buttons">
+            <button class="btn-galeria" onclick="volverAlContenido()">← Volver Atrás</button>
+        </div>
+    </div>
+
+    <!-- Modal para ver foto grande -->
+    <div class="modal" id="photoModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <img id="modalPhoto" class="modal-photo" src="" alt="">
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURACIÓN ---
+        const CORRECT_DATE = { day: 17, month: 11, year: 2025 };
+        const startDate = new Date(2025, 10, 17);
+
+        function checkDate() {
+            const d = document.getElementById('day').value;
+            const m = document.getElementById('month').value;
+            const y = document.getElementById('year').value;
+
+            if(d == CORRECT_DATE.day && m == CORRECT_DATE.month && y == CORRECT_DATE.year) {
+                unlock();
+            } else {
+                document.getElementById('error-msg').style.display = 'block';
+            }
+        }
+
+        function unlock() {
+            document.getElementById('lock-screen').style.display = 'none';
+            document.getElementById('flowers-section').classList.add('active');
+            document.getElementById('night').style.display = 'block';
+            document.getElementById('flowers').style.display = 'block';
+            
+            setTimeout(() => {
+                document.getElementById('flowers-section').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+                startTimer();
+                startStickers();
+                cargarGaleriaCompleta();
+            }, 8000);
+        }
+
+        // --- GALERÍA DE FOTOS ---
+        const fotos = [
+            { nombre: 'WhatsApp Image 2026-01-17 at 18.55.36.jpeg' },
+            { nombre: 'WhatsApp Image 2026-01-17 at 18.59.34.jpeg' },
+            { nombre: 'WhatsApp Image 2026-01-22 at 17.47.30.jpeg' },
+            { nombre: 'WhatsApp Image 2026-02-01 at 21.43.12.jpeg' },
+            { nombre: 'WhatsApp Image 2026-02-01 at 22.01.36.jpeg' },
+            { nombre: 'WhatsApp Image 2026-02-05 at 15.30.23 (1).jpeg' },
+            { nombre: 'WhatsApp Image 2026-02-05 at 15.30.23 (2).jpeg' },
+            { nombre: 'WhatsApp Image 2026-02-05 at 15.30.23 (3).jpeg' },
+            { nombre: 'WhatsApp Image 2026-02-05 at 15.30.23 (4).jpeg' },
+            { nombre: 'WhatsApp Image 2026-02-05 at 15.30.23 (5).jpeg' },
+            { nombre: 'WhatsApp Image 2026-02-05 at 15.30.23.jpeg' },
+            { nombre: 'WhatsApp Image 2026-02-05 at 15.30.24 (1).jpeg' },
+            { nombre: 'WhatsApp Image 2026-02-05 at 15.30.24.jpeg' },
+            { nombre: 'WhatsApp Image 2026-02-05 at 15.32.19 (1).jpeg' },
+            { nombre: 'WhatsApp Image 2026-02-05 at 15.32.19 (2).jpeg' },
+            { nombre: 'WhatsApp Image 2026-02-05 at 15.32.19.jpeg' },
+            { nombre: 'WhatsApp Image 2026-02-05 at 16.23.45 (1).jpeg' },
+            { nombre: 'WhatsApp Image 2026-02-05 at 16.23.45.jpeg' }
+        ];
+
+        function cargarGaleria() {
+            const galeria = document.getElementById('heart-gallery');
+            fotos.forEach((foto, index) => {
+                const img = document.createElement('img');
+                img.className = 'heart-photo';
+                // Ruta de las fotos desde la carpeta local del proyecto
+                img.src = `fotos/${foto.nombre}`;
+                img.alt = `Foto ${index + 1}`;
+                img.onclick = () => abrirModal(img.src);
+                galeria.appendChild(img);
+            });
+        }
+
+        function abrirModal(src) {
+            const modal = document.getElementById('photoModal');
+            const modalPhoto = document.getElementById('modalPhoto');
+            modalPhoto.src = src;
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('photoModal');
+            modal.classList.remove('active');
+        }
+
+        // Cerrar modal con tecla Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // --- GALERÍA COMPLETA SEPARADA ---
+        function abrirGaleria() {
+            document.getElementById("galeria-completa").classList.add("active");
+            document.getElementById("main-content").style.display = "none";
+            cargarGaleriaCompleta();
+        }
+
+        function volverAlContenido() {
+            document.getElementById("galeria-completa").classList.remove("active");
+            document.getElementById("main-content").style.display = "block";
+        }
+
+        function cargarGaleriaCompleta() {
+            const galeriaGrid = document.getElementById("galeria-grid");
+            galeriaGrid.innerHTML = "";
+            
+            fotos.forEach((foto, index) => {
+                const item = document.createElement("div");
+                item.className = "galeria-item";
+                
+                const img = document.createElement("img");
+                img.src = `fotos/${foto.nombre}`;
+                img.alt = `Foto ${index + 1}`;
+                
+                const overlay = document.createElement("div");
+                overlay.className = "galeria-item-overlay";
+                overlay.innerHTML = "🔍";
+                
+                item.appendChild(img);
+                item.appendChild(overlay);
+                
+                item.onclick = () => {
+                    const modalPhoto = document.getElementById("modalPhoto");
+                    const modal = document.getElementById("photoModal");
+                    modalPhoto.src = img.src;
+                    modal.classList.add('active');
+                };
+                
+                galeriaGrid.appendChild(item);
+            });
+        }
+
+        // --- LÓGICA DEL CONTADOR ---
+        function startTimer() {
+            setInterval(() => {
+                const now = new Date();
+                const diff = now - startDate;
+
+                const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const m = Math.floor((diff / 1000 / 60) % 60);
+                const s = Math.floor((diff / 1000) % 60);
+
+                document.getElementById('days').innerText = d;
+                document.getElementById('hours').innerText = h;
+                document.getElementById('minutes').innerText = m;
+                document.getElementById('seconds').innerText = s;
+            }, 1000);
+        }
+
+        // --- LÓGICA DE STICKERS (Lluvia) ---
+        function startStickers() {
+            const emojis = ['❤️', '💖', '😘', '✨', '🌹', '🥰', '😍'];
+            setInterval(() => {
+                const sticker = document.createElement('div');
+                sticker.className = 'sticker';
+                sticker.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                sticker.style.left = Math.random() * 100 + "vw";
+                sticker.style.top = "-50px";
+                sticker.style.animationDuration = (Math.random() * 3 + 2) + "s";
+                document.body.appendChild(sticker);
+
+                setTimeout(() => { sticker.remove(); }, 5000);
+            }, 300);
+        }
+    </script>
+</body>
+</html>
